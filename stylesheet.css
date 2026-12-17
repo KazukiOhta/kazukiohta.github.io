@@ -172,6 +172,10 @@ strong,
   margin-bottom: 0.22rem;
 }
 
+.paper-award {
+  display: inline-block;
+}
+
 .paper-links {
   margin-top: 0.1rem;
 }
