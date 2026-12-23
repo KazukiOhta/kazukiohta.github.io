@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DUTA | Discovering Useful Theorems from Axioms</title>
+    <link rel="stylesheet" href="../stylesheet.css">
+    <link rel="stylesheet" href="../klent/project.css">
+    <link rel="stylesheet" href="article.css">
+    <link rel="stylesheet" href="motion.css">
+    <script defer src="animation.js"></script>
+    <script defer src="player.js"></script>
+  </head>
+  <body>
+    <main class="page project-page">
+      <header class="project-header">
+        <p class="venue">ICLR 2027</p>
+        <h1>Self-Supervised Discovery of Useful Theorems in Formal Axiomatic Systems</h1>
+        <p class="authors">
+          <a href="../">Kazuki Ota</a><sup>1,2</sup>,
+          <a href="https://takaosa.github.io/about.html">Takayuki Osa</a><sup>2</sup>,
+          <a href="https://www.mi.t.u-tokyo.ac.jp/harada/">Tatsuya Harada</a><sup>1,2</sup>
+        </p>
+        <p class="affiliations"><sup>1</sup>The University of Tokyo &nbsp;/&nbsp; <sup>2</sup>RIKEN AIP</p>
+        <p class="link-row project-links">
+          <a href="https://arxiv.org/abs/2606.28747">Paper</a>
+        </p>
+      </header>
+      <section aria-labelledby="summary">
+        <h2 id="summary">Lay Summary</h2>
+        <p>Can an AI discover theorems that help another AI solve problems, without ever seeing a problem set?
+          DUTA starts with just the axioms and inference rules of a logical system. It learns from its own proof
+          attempts and saves useful theorems as lemmas. We gave these lemmas to GPT-6 Astra, a model that
+          played no part in discovering or selecting them.</p>
+        <figure class="project-figure teaser">
+          <div class="theater">
+            <div id="scene" role="img" aria-label="A seven-step proof of transitivity becomes a lemma that GPT-6 Astra uses nine times in one verified proof." aria-describedby="description"></div>
+            <div id="controls" hidden>
+              <div class="playback">
+                <button type="button" id="toggle" aria-label="Pause animation" title="Pause animation">
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+                    <path class="pause" d="M4 3h3v12H4zm7 0h3v12h-3z"/>
+                    <path class="play" d="M4 2l12 7-12 7z"/>
+                  </svg>
+                </button>
+                <div class="track">
+                  <input type="range" id="playhead" min="0" value="0" step="0.01" aria-label="Animation time">
+                  <div class="chapters" aria-label="Jump to scene"></div>
+                </div>
+                <output id="clock" aria-live="off"></output>
+                <button id="replay" type="button" aria-label="Replay from the start" title="Replay from the start">
+                  <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 8a6.6 6.6 0 1 1 .8 6M4 3v5h5"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <noscript><video src="assets/duta.mp4" controls playsinline></video></noscript>
+          </div>
+          <p id="description" hidden>
+            The example follows a real proof of a propositional logic problem. The final comparison uses
+            a separate set of DUTA lemmas for each system. On 100 Extreme Hard problems per system,
+            GPT-6 Astra's success rate rose from 54% to 75% in propositional logic and from 17% to 64%
+            in the S5-based fragment of first-order logic. The checker requires proofs in the prescribed
+            action format and does not expand abbreviations defined by the model.
+          </p>
+        </figure>
+      </section>
+
+      <section aria-labelledby="abstract-heading">
+        <h2 id="abstract-heading">Abstract</h2>
+        <p>
+          Artificial intelligence (AI) systems have recently advanced significantly in mathematical reasoning.
+          Many approaches, including large language models (LLMs), use human prior knowledge from
+          mathematical text, code, or theorem libraries. Although these approaches are highly effective
+          in practice, it remains an open question whether an agent can autonomously discover useful
+          theorems without human-provided theorem, proof, or training-problem data.
+          To examine this question, we develop an agent for discovering useful theorems from axioms alone.
+          Our self-supervised theorem-discovery agent alternates between proof search and useful-theorem
+          extraction, using generality and low reprovability under the current policy to select reusable
+          lemmas for further search. The agent discovers tens of thousands of theorems across three
+          Hilbert-style propositional axiom systems, and its classical-logic instance also proves
+          human-written benchmark problems. Providing the discovered theorems as prompt lemmas improves
+          proof performance across multiple external LLMs on human-written and synthetic benchmarks.
+          The benefits are larger on harder problems and persist in our evaluation with GPT-6 Astra.
+          Qualitative examples show that both well-known and less obvious theorems can provide reusable
+          guidance for constructing different proofs. Further experiments show that our theorem-discovery
+          approach can be extended to first-order logic fragments. These results show that theorem discovery
+          without human-provided theorem or problem data can reveal useful lemmas that humans did not
+          explicitly provide.
+        </p>
+      </section>
+
+      <section aria-labelledby="research-question-heading">
+        <h2 id="research-question-heading">Research Question</h2>
+        <p>
+          When we learn mathematics from textbooks, we are given not only axioms and inference rules
+          but also carefully selected theorems, their proofs, and exercises that illustrate their
+          usefulness. Similarly, many modern AI systems for mathematical reasoning learn from
+          human-written mathematical texts, formal proofs, and theorem libraries.
+        </p>
+        <p>
+          What if we removed all of these sources of mathematical knowledge and provided an AI agent
+          with only the axioms and inference rules of a formal system?
+        </p>
+        <p>
+          <strong>Can an agent autonomously discover useful theorems without being told what to prove
+          or which theorems are useful?</strong> And can the knowledge it discovers benefit not only
+          its own proof search but also other AI systems?
+        </p>
+      </section>
+
+      <section aria-labelledby="approach-heading">
+        <h2 id="approach-heading">Our Approach</h2>
+        <p>
+          We propose <strong>Discovering Useful Theorems from Axioms (DUTA)</strong>, a self-supervised
+          algorithm that learns to prove theorems and builds its own library of reusable lemmas.
+        </p>
+        <p>
+          <strong>Learning from its own proof attempts.</strong> In classical propositional logic,
+          our agent starts with just four actions. It can place any of three axioms on a stack
+          or combine the top two formulas using a single inference rule called <em>modus ponens</em>.
+        </p>
+        <p>
+          Whenever a single formula remains on the stack, the sequence of actions taken so far
+          constitutes a proof of that formula. The agent can then use the formula as a future
+          goal and its proof as a training example. In this way, even an unsuccessful attempt
+          to prove one theorem can teach the agent how to prove another.
+        </p>
+        <figure class="project-figure">
+          <a href="assets/figure2.png">
+            <img class="figure-image" src="assets/figure2.png" width="2719" height="725"
+                 alt="At states S1, S3 and S7, the stack holds just one formula. The actions up to each check mark prove that formula.">
+          </a>
+          <figcaption>
+            An example of self-supervised learning from proof search. A single search trajectory
+            yields three theorems and their corresponding proofs, which serve as future goals
+            and training data.
+          </figcaption>
+        </figure>
+        <p>
+          <strong>Which theorems are worth remembering?</strong> As the agent discovers more theorems,
+          it must decide which ones to retain as reusable lemmas. DUTA makes this decision based
+          on two criteria.
+        </p>
+        <ul class="criteria">
+          <li>
+            <strong>Generality.</strong> We retain general theorems rather than their specialized
+            instances. For example, once we have proved <span class="formula">A &rarr; A</span>,
+            we can obtain <span class="formula">(B &rarr; C) &rarr; (B &rarr; C)</span> simply
+            by substituting <span class="formula">B &rarr; C</span> for <var>A</var>.
+          </li>
+          <li>
+            <strong>Reprovability.</strong> We prioritize theorems that the agent has discovered
+            but struggles to prove again. Retaining such theorems allows the agent to bypass
+            difficult parts of future proofs.
+          </li>
+        </ul>
+        <figure class="project-figure">
+          <img class="figure-image reprovability" src="assets/figure3.svg" width="480" height="263"
+               alt="The goal requires both H and E. Success probabilities are 8% without lemmas, 80% with H as a lemma and 10% with E as a lemma.">
+          <figcaption>
+            Why retain hard-to-reprove theorems? In this simplified example, retaining the harder
+            theorem <var>H</var> leaves only the easier theorem <var>E</var> to prove, yielding
+            an 80% success probability rather than 10%.
+          </figcaption>
+        </figure>
+        <p>
+          Recall the theorem of transitivity shown in the opening animation. In one training run,
+          our agent attempted to prove this theorem again 2,613 times and succeeded only three times.
+          Once retained as a lemma, however, it becomes available in a single action.
+        </p>
+        <p>
+          By repeating this process, the agent progressively expands its library and uses previously
+          discovered theorems to discover new ones.
+        </p>
+      </section>
+
+      <section class="experiments" aria-labelledby="experiments-heading">
+        <h2 id="experiments-heading">Experimental Results</h2>
+        <p>
+          <strong>Can DUTA accelerate its own theorem discovery?</strong> We evaluated DUTA across
+          three different systems of propositional logic. In each system, we limited every proof
+          attempt to just seven steps. At the beginning of each generation, we trained a new neural
+          network from scratch, carrying over only the library of discovered lemmas.
+        </p>
+        <figure class="project-figure">
+          <img class="figure-image discovery" src="assets/figure4.svg" width="330" height="282"
+               alt="By generation six, DUTA has discovered about 21,000 theorems in classical logic, 44,000 in positive implicational logic and 39,000 in intuitionistic logic.">
+          <figcaption>
+            The number of distinct theorems discovered over six generations. DUTA discovers tens of
+            thousands of theorems in all three axiom systems.
+          </figcaption>
+        </figure>
+        <p>
+          In classical logic, the agent discovered only 82 theorems without lemma reuse. With lemma
+          reuse, this number grew to approximately <strong>21,000 theorems</strong>. The agent also
+          proved 9 out of 30 problems from a mathematical logic textbook, despite never having seen
+          these problems during training.
+        </p>
+        <p>
+          <strong>Can the discovered theorems help other AI systems?</strong> We provided the discovered
+          lemmas to several LLMs that had played no role in their discovery or selection. We evaluated
+          their proof success rates on 30 human-written problems and 161 synthetic problems, verifying
+          every generated proof with a formal proof checker.
+        </p>
+        <figure class="project-figure">
+          <a href="assets/figure5.svg">
+            <img class="figure-image transfer" src="assets/figure5.svg" width="670" height="282"
+                 alt="All three GPT-5 configurations improve on both benchmarks with DUTA's lemmas. GPT-4o improves only on human-written problems, and GPT-3.5 improves on neither.">
+          </a>
+          <figcaption>
+            Proof success rates with and without DUTA's lemmas on human-written problems (left)
+            and synthetic problems (right).
+          </figcaption>
+        </figure>
+        <p>
+          On the synthetic benchmark, GPT-5-high solved <strong>57 problems with our lemmas, compared
+          with 35 without them</strong>. The improvement was particularly pronounced on harder problems,
+          where the number of solved problems increased from 10 to 30.
+        </p>
+        <p>
+          Even GPT-6 Astra benefited from the discovered lemmas. On 100 particularly challenging
+          propositional-logic problems, its proof success rate increased from 54% to 75%, compared
+          with 70% when provided with an equally sized collection of standard lemmas from Metamath.
+        </p>
+      </section>
+
+      <section aria-labelledby="conclusion-heading">
+        <h2 id="conclusion-heading">Conclusions &amp; Further Results</h2>
+        <p>
+          DUTA shows that an AI agent can autonomously discover useful theorems starting solely
+          from axioms and inference rules, without being told what to prove or which theorems are
+          useful. The knowledge it discovers benefits not only its own proof search but also other
+          AI systems, including frontier reasoning models.
+        </p>
+        <p>
+          We also extended DUTA beyond propositional logic. In Lean 4, all 38 lemmas selected by
+          DUTA passed formal verification. In a separate experiment involving a fragment of
+          first-order logic, providing the discovered lemmas to GPT-6 Astra increased its proof
+          success rate <strong>from 17% to 64%</strong> on the 100 problems in the most challenging group.
+        </p>
+        <p>
+          The full paper contains the detailed algorithm, ablation studies, comparisons with
+          alternative lemma-selection criteria, and qualitative examples showing how discovered
+          theorems can reveal reusable proof strategies rather than simply shorten proofs.
+        </p>
+      </section>
+
+      <section aria-labelledby="bibtex-heading" id="bibtex">
+        <h2 id="bibtex-heading">BibTeX</h2>
+        <pre class="bibtex"><code>@inproceedings{ota2027selfsupervised,
+  title = {Self-Supervised Discovery of Useful Theorems in Formal Axiomatic Systems},
+  author = {Ota, Kazuki and Osa, Takayuki and Harada, Tatsuya},
+  booktitle = {The Fifteenth International Conference on Learning Representations},
+  year = {2027}
+}</code></pre>
+      </section>
+
+      <footer aria-label="Page note">
+        <p>
+          If you notice any errors, please
+          <a href="mailto:ota@mi.t.u-tokyo.ac.jp">email Kazuki Ota</a>.
+        </p>
+      </footer>
+
+    </main>
+  </body>
+</html>

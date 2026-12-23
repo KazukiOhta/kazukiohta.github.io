@@ -162,6 +162,8 @@ strong,
   grid-template-columns: 1fr;
   gap: 0.05rem;
   padding: 0.35rem 0 1.1rem;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 .publication p {
@@ -173,7 +175,7 @@ strong,
 }
 
 .paper-award {
-  display: inline-block;
+  white-space: nowrap;
 }
 
 .paper-links {

@@ -1,0 +1,85 @@
+.theater {
+  --active: #00786f;
+  --ink: #162f49;
+  background: #f7fafc;
+  border: 1px solid #dce5eb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+#scene svg, .theater video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+#scene { cursor: pointer; }
+#scene:empty { display: none; }
+.playback {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 0 10px 6px;
+  color: var(--ink);
+}
+
+.theater button {
+  display: grid;
+  place-items: center;
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.playback > button { width: 36px; height: 36px; flex-shrink: 0; }
+.theater button:hover, .theater button:focus-visible { color: var(--active); }
+.theater :focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+#toggle:not(.paused) .play, #toggle.paused .pause { display: none; }
+
+#clock {
+  line-height: 36px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.track { flex: 1; min-width: 0; }
+#playhead {
+  --time: 0%;
+  display: block;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  background: linear-gradient(to right, var(--active) var(--time), #d2dfe6 var(--time)) center / 100% 3px no-repeat;
+  cursor: pointer;
+}
+#playhead::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  background: var(--active);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+#playhead::-moz-range-thumb {
+  background: var(--active);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 0;
+}
+
+.chapters { display: flex; margin-top: -5px; color: var(--muted); font-size: 12px; }
+.chapters button { justify-items: start; min-height: 27px; }
+.chapters button[aria-current] { color: var(--active); font-weight: bold; }
+
+@media (max-width: 590px) {
+  .playback { gap: 3px; padding: 0 4px 4px; }
+  .chapters { font-size: 11px; justify-content: space-between; }
+  .chapters button { width: auto !important; }
+  #clock { display: none; }
+}

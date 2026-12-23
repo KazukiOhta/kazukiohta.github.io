@@ -1,0 +1,36 @@
+.project-figure .figure-image {
+  height: auto;
+  margin-inline: auto;
+}
+
+.project-figure .reprovability {
+  max-width: 480px;
+}
+
+.project-figure .discovery {
+  max-width: 330px;
+}
+
+.experiments .project-figure a {
+  display: block;
+  max-width: 670px;
+  margin-inline: auto;
+  cursor: zoom-in;
+}
+
+.experiments figcaption {
+  text-wrap: balance;
+}
+
+.criteria {
+  padding-left: 1.4rem;
+}
+
+.criteria li + li {
+  margin-top: 0.6rem;
+}
+
+.formula, var {
+  font: italic 1.1em "Times New Roman", Times, serif;
+  white-space: nowrap;
+}
